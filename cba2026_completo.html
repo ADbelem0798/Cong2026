@@ -1,0 +1,847 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+:root{
+  --bg:#08080E;--s1:#111118;--s2:#1A1A24;--s3:#22222E;
+  --border:#2C2C3C;--border2:#383848;
+  --gold:#C8A96E;--gold2:#E8C98E;--gold3:#F5DFA8;
+  --red:#FF4757;--redbg:#FF47570D;--redborder:#FF475728;
+  --green:#2ECC71;--greenbg:#2ECC710D;--greenborder:#2ECC7128;
+  --blue:#4A9EFF;--bluebg:#4A9EFF0D;
+  --text:#F0EEE8;--muted:#8888A0;--muted2:#55556A;
+  --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+  --r:12px;--r2:16px;
+}
+html{font-size:16px;background:var(--bg)}
+body{font-family:var(--font-b);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:60px;overflow-x:hidden}
+
+/* NAV TABS */
+.tabs{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:0.5px solid var(--border);display:flex;padding:0 16px}
+.tab{flex:1;padding:14px 0;font-family:var(--font-h);font-size:12px;font-weight:700;letter-spacing:.06em;text-align:center;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;-webkit-tap-highlight-color:transparent;user-select:none}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.page{display:none;padding:0 0 20px}
+.page.active{display:block}
+
+/* HEADER */
+.hdr{padding:24px 16px 16px;background:linear-gradient(180deg,#C8A96E08 0%,transparent 100%);position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,#C8A96E12,transparent 70%);pointer-events:none}
+.hdr-tag{font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:6px}
+.hdr-title{font-family:var(--font-h);font-size:28px;font-weight:800;line-height:1;margin-bottom:4px}
+.hdr-title span{color:var(--gold)}
+.hdr-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.hdr-pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:10px;font-weight:500;padding:4px 10px;border-radius:20px;border:0.5px solid var(--border2);background:var(--s2);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.pill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* PROGRESS */
+.prog-wrap{margin:12px 16px;background:var(--s1);border-radius:var(--r);padding:12px 14px;border:0.5px solid var(--border)}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-label{font-size:11px;color:var(--muted)}
+.prog-pct{font-family:var(--font-h);font-size:13px;font-weight:700;color:var(--gold)}
+.prog-track{height:3px;background:var(--s3);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;transition:width .4s ease}
+.prog-info{font-size:10px;color:var(--muted2);margin-top:5px}
+
+/* FILTERS */
+.filters{display:flex;gap:6px;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;font-family:var(--font-b);font-size:11px;font-weight:500;padding:6px 12px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.fbtn.active{background:var(--gold);color:#08080E;border-color:var(--gold);font-weight:700}
+
+/* SECTION LABEL */
+.slabel{font-family:var(--font-h);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);padding:4px 16px 6px}
+
+/* TIMELINE */
+.tl{padding:0 16px;position:relative}
+.tl-line{position:absolute;left:38px;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,transparent,var(--border) 8%,var(--border) 92%,transparent)}
+.ti{display:flex;gap:0;margin-bottom:3px;position:relative}
+.ti.hidden{display:none}
+
+/* TIME COL */
+.tc{width:40px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:13px;position:relative;z-index:2}
+.tv{font-family:var(--font-h);font-size:9px;font-weight:700;color:var(--muted);text-align:center;line-height:1.25;white-space:nowrap}
+.tv.late{color:var(--red)}
+.tdot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border2);background:var(--bg);flex-shrink:0;margin-top:4px;transition:all .25s}
+.tdot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 7px #2ECC7145}
+.tdot.late{background:var(--red);border-color:var(--red);box-shadow:0 0 7px #FF475745;animation:pulsedot 2s infinite}
+.tdot.now{background:var(--gold);border-color:var(--gold);box-shadow:0 0 7px #C8A96E60}
+@keyframes pulsedot{0%,100%{box-shadow:0 0 7px #FF475745}50%{box-shadow:0 0 14px #FF475780}}
+
+/* CARD */
+.tcard{flex:1;margin:4px 0 4px 10px;border-radius:var(--r);border:0.5px solid var(--border);background:var(--s1);padding:11px 12px;position:relative;overflow:hidden;transition:border-color .2s,background .2s}
+.tcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2.5px;background:var(--border2);border-radius:2px 0 0 2px;transition:background .2s}
+.tcard.done{background:var(--greenbg);border-color:var(--greenborder)}
+.tcard.done::before{background:var(--green)}
+.tcard.late{background:var(--redbg);border-color:var(--redborder);animation:pulsec 2.5s infinite}
+.tcard.late::before{background:var(--red)}
+@keyframes pulsec{0%,100%{border-color:var(--redborder)}50%{border-color:#FF475750}}
+.tcard.done .tcard-name,.tcard.done .tbadges,.tcard.done .trefs{opacity:.4}
+
+/* CARD INNER */
+.tcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.tcard-name{font-family:var(--font-h);font-size:12px;font-weight:600;color:var(--text);line-height:1.35;margin-bottom:5px}
+.tbadges{display:flex;flex-wrap:wrap;gap:3px}
+.badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+.bt{background:#C8A96E12;color:var(--gold);border:0.5px solid #C8A96E28}
+.bv{background:#FF8C0012;color:#FFAA44;border:0.5px solid #FF8C0028}
+.bm{background:#4A9EFF12;color:#7AB8FF;border:0.5px solid #4A9EFF28}
+.bp{background:#CC44FF12;color:#CC88FF;border:0.5px solid #CC44FF28}
+.bj{background:#00CC8812;color:#44DDAA;border:0.5px solid #00CC8828}
+.bw{background:#FFD06012;color:#FFD060;border:0.5px solid #FFD06028}
+.bf{background:#8899FF12;color:#AABBFF;border:0.5px solid #8899FF28}
+.bfpv{background:#FF994412;color:#FFBB77;border:0.5px solid #FF994428}
+.bd{background:#66DD8812;color:#88FFAA;border:0.5px solid #66DD8828}
+.bn{background:#FF779912;color:#FFAACC;border:0.5px solid #FF779928}
+.bx{background:var(--s2);color:var(--muted);border:0.5px solid var(--border)}
+
+/* CHECKBOX */
+.tcb-wrap{flex-shrink:0}
+.tcb{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--border2);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.tcb:active{transform:scale(.88)}
+.tcb.checked{background:var(--green);border-color:var(--green)}
+.tcb.checked::after{content:'✓';font-size:12px;color:#fff;font-weight:700;line-height:1}
+
+/* REFS */
+.trefs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.rlink{font-size:10px;padding:4px 10px;border-radius:7px;border:0.5px solid var(--border2);background:var(--s2);color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s;user-select:none}
+.rlink:active{background:var(--s3);color:var(--text)}
+.rlink-icon{font-size:9px;opacity:.6}
+
+/* PASTOR SECTION */
+.psec{margin:4px 16px 12px;border-radius:var(--r2);border:0.5px solid var(--border);background:var(--s1);padding:12px 14px}
+.psec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.psec-title{font-family:var(--font-h);font-size:11px;font-weight:700;color:var(--text);letter-spacing:.04em}
+.psec-prog{font-family:var(--font-h);font-size:10px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:9px;background:var(--s2);border:0.5px solid var(--border);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:all .15s;user-select:none}
+.pitem:active{background:var(--s3)}
+.pitem.done{background:var(--greenbg);border-color:var(--greenborder);opacity:.5}
+.pname{font-size:12px;color:var(--text);font-family:var(--font-b)}
+.pcb{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.pcb.checked{background:var(--green);border-color:var(--green)}
+.pcb.checked::after{content:'✓';font-size:9px;color:#fff;font-weight:700}
+
+/* ORIENT */
+.osec{margin:4px 16px 12px;border-radius:var(--r2);border:0.5px solid #C8A96E28;background:#C8A96E06;padding:12px 14px}
+.osec-title{font-family:var(--font-h);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;opacity:.8}
+.oitem{display:flex;gap:8px;padding:5px 0;border-top:0.5px solid var(--border)}
+.oitem:first-of-type{border-top:none}
+.odot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:7px;opacity:.5}
+.otext{font-size:12px;color:var(--muted);line-height:1.5}
+.otext strong{color:var(--text);font-weight:500}
+
+/* ===== CAPTIONS PAGE ===== */
+.clist{padding:0 16px}
+.ccard{background:var(--s1);border-radius:var(--r2);border:0.5px solid var(--border);margin-bottom:10px;overflow:hidden}
+.ccard-hdr{padding:12px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.ccard-hdr:active{background:var(--s2)}
+.ccard-left{flex:1}
+.ccard-format{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.ccard-title{font-family:var(--font-h);font-size:13px;font-weight:600;color:var(--text)}
+.ccard-time{font-size:10px;color:var(--muted);margin-top:2px}
+.ccard-arrow{font-size:12px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.ccard-arrow.open{transform:rotate(180deg)}
+.ccard-body{display:none;padding:14px}
+.ccard-body.open{display:block}
+.headline-box{background:var(--s2);border-radius:9px;border:0.5px solid var(--border2);padding:10px 12px;margin-bottom:10px}
+.headline-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:4px}
+.headline-text{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--text);line-height:1.3}
+.caption-box{background:var(--s2);border-radius:9px;border:0.5px solid var(--border2);padding:10px 12px;margin-bottom:8px;position:relative}
+.caption-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.caption-text{font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.caption-text strong{color:var(--text);font-weight:500}
+.copy-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border-radius:9px;border:0.5px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--font-b);font-size:12px;font-weight:500;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:all .15s;margin-top:4px;user-select:none}
+.copy-btn:active{background:var(--s3);color:var(--gold)}
+.copy-btn.copied{border-color:var(--greenborder);color:var(--green);background:var(--greenbg)}
+.hashtags{font-size:11px;color:#6699FF;line-height:1.8;margin-top:6px;word-break:break-all}
+.notes-box{background:var(--gold);background:linear-gradient(135deg,#C8A96E15,#C8A96E08);border-radius:9px;border:0.5px solid #C8A96E28;padding:10px 12px;margin-top:6px}
+.notes-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:5px}
+.notes-text{font-size:11px;color:var(--muted);line-height:1.6}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;z-index:999;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.moverlay.show{display:flex}
+.modal{background:var(--s1);border-radius:20px 20px 0 0;padding:20px 18px 36px;width:100%;max-width:430px;border:0.5px solid var(--border2)}
+.mhandle{width:32px;height:3px;background:var(--border2);border-radius:3px;margin:0 auto 18px}
+.mtitle{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.msub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.modal input{width:100%;padding:13px 14px;border:0.5px solid var(--border2);border-radius:10px;font-size:14px;background:var(--s2);color:var(--text);outline:none;font-family:var(--font-b);transition:border-color .15s}
+.modal input:focus{border-color:var(--gold)}
+.merr{font-size:11px;color:var(--red);margin-top:6px;display:none}
+.mbtns{display:flex;gap:8px;margin-top:12px}
+.mbtns button{flex:1;padding:13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:0.5px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--font-b);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.mbtns button:active{transform:scale(.97)}
+.mbtns button.confirm{background:var(--gold);color:#08080E;border-color:var(--gold)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s2);border:0.5px solid var(--border2);border-radius:20px;padding:10px 18px;font-size:12px;color:var(--text);z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+
+<div class="tabs">
+  <div class="tab active" data-tab="checklist">📋 Checklist</div>
+  <div class="tab" data-tab="captions">✍️ Captions</div>
+</div>
+
+<!-- ===== PAGE: CHECKLIST ===== -->
+<div class="page active" id="page-checklist">
+  <div class="hdr">
+    <div class="hdr-tag">Roteiro de Mídia</div>
+    <div class="hdr-title">CBA <span>2026</span></div>
+    <div class="hdr-sub">18.04 · Sábado 15h · Centenário</div>
+    <div class="hdr-pills">
+      <span class="pill"><span class="pill-dot" style="background:var(--green)"></span>@adbelempaoficial</span>
+      <span class="pill"><span class="pill-dot" style="background:var(--gold)"></span>@mcadbelemoficial</span>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-row"><span class="prog-label">Progresso geral</span><span class="prog-pct" id="pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    <div class="prog-info" id="pinfo">0 de 0 itens concluídos</div>
+  </div>
+
+  <div class="filters">
+    <button class="fbtn active" data-f="todos" onclick="setFilter(this,'todos')">Todos</button>
+    <button class="fbtn" data-f="Vanessa" onclick="setFilter(this,'Vanessa')">Vanessa</button>
+    <button class="fbtn" data-f="Maria" onclick="setFilter(this,'Maria')">Maria</button>
+    <button class="fbtn" data-f="Príscyla" onclick="setFilter(this,'Príscyla')">Príscyla</button>
+    <button class="fbtn" data-f="JP" onclick="setFilter(this,'JP')">JP</button>
+    <button class="fbtn" data-f="Wander" onclick="setFilter(this,'Wander')">Wander</button>
+    <button class="fbtn" data-f="Fotógrafos" onclick="setFilter(this,'Fotógrafos')">Fotógrafos</button>
+    <button class="fbtn" data-f="Designer" onclick="setFilter(this,'Designer')">Designer</button>
+    <button class="fbtn" data-f="FPV" onclick="setFilter(this,'FPV')">FPV</button>
+  </div>
+
+  <div class="slabel">Programação</div>
+  <div class="tl" id="tl">
+    <div class="tl-line"></div>
+
+    <div class="ti" data-id="c1" data-resp="Vanessa" data-h="14.5">
+      <div class="tc"><div class="tv" id="tv-c1">14h<br>30</div><div class="tdot" id="dot-c1"></div></div>
+      <div class="tcard" id="card-c1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Carrossel 01 — Vídeos 4:3</div><div class="tbadges"><span class="badge bt">14h30</span><span class="badge bv">Vanessa</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-c1" onclick="tap('c1')"></div></div>
+        </div>
+        <div class="trefs">
+          <span class="rlink" onclick="openLink('https://www.instagram.com/p/DVTTLYmjuzh/?img_index=4')"><span class="rlink-icon">↗</span>Ref. 1 — Instagram</span>
+          <span class="rlink" onclick="openLink('https://www.instagram.com/p/DPoOew-jgmc/?img_index=3')"><span class="rlink-icon">↗</span>Ref. 2 — Instagram</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="f1" data-resp="Fotógrafos" data-h="15.5">
+      <div class="tc"><div class="tv" id="tv-f1">15h<br>30</div><div class="tdot" id="dot-f1"></div></div>
+      <div class="tcard" id="card-f1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Fotos iniciais</div><div class="tbadges"><span class="badge bt">15h30</span><span class="badge bf">Fotógrafos</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-f1" onclick="tap('f1')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="c2" data-resp="" data-h="16">
+      <div class="tc"><div class="tv" id="tv-c2">16h</div><div class="tdot" id="dot-c2"></div></div>
+      <div class="tcard" id="card-c2">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Carrossel 02</div><div class="tbadges"><span class="badge bt">16h</span><span class="badge bx">A definir</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-c2" onclick="tap('c2')"></div></div>
+        </div>
+        <div class="trefs">
+          <span class="rlink" onclick="openLink('https://www.instagram.com/p/DMB_4z8AVI1/?img_index=9')"><span class="rlink-icon">↗</span>Ref. — Instagram</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="r1" data-resp="Maria" data-h="16.5">
+      <div class="tc"><div class="tv" id="tv-r1">16h<br>30</div><div class="tdot" id="dot-r1"></div></div>
+      <div class="tcard" id="card-r1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Reel 01 — Thamires Garcia</div><div class="tbadges"><span class="badge bt">16h30/45</span><span class="badge bm">Maria</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-r1" onclick="tap('r1')"></div></div>
+        </div>
+        <div class="trefs">
+          <span class="rlink" onclick="openLink('https://www.instagram.com/reel/DXHxOL4iuTo/')"><span class="rlink-icon">↗</span>Ref. — Instagram</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="r2" data-resp="Vanessa" data-h="18">
+      <div class="tc"><div class="tv" id="tv-r2">18h</div><div class="tdot" id="dot-r2"></div></div>
+      <div class="tcard" id="card-r2">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Reel 02 — "Uma geração imersa em Cristo"</div><div class="tbadges"><span class="badge bt">18h</span><span class="badge bv">Vanessa</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-r2" onclick="tap('r2')"></div></div>
+        </div>
+        <div class="trefs">
+          <span class="rlink" onclick="openLink('https://www.instagram.com/reel/DVmoOkWDMAi/')"><span class="rlink-icon">↗</span>Ref. — Instagram</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="c3" data-resp="Wander" data-h="19.25">
+      <div class="tc"><div class="tv" id="tv-c3">19h<br>15</div><div class="tdot" id="dot-c3"></div></div>
+      <div class="tcard" id="card-c3">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Carrossel 03 — Musical</div><div class="tbadges"><span class="badge bt">19h15</span><span class="badge bw">Wander</span><span class="badge bf">Fotógrafos</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-c3" onclick="tap('c3')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="r3" data-resp="Príscyla" data-h="19.75">
+      <div class="tc"><div class="tv" id="tv-r3">19h<br>45</div><div class="tdot" id="dot-r3"></div></div>
+      <div class="tcard" id="card-r3">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Reel 03 — Ministração Pr Jhonatan Carlos</div><div class="tbadges"><span class="badge bt">19h45</span><span class="badge bp">Príscyla</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-r3" onclick="tap('r3')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="r4" data-resp="Vanessa" data-h="20.5">
+      <div class="tc"><div class="tv" id="tv-r4">20h<br>30</div><div class="tdot" id="dot-r4"></div></div>
+      <div class="tcard" id="card-r4">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Reel 04 — Take Israel Salazar</div><div class="tbadges"><span class="badge bt">20h30</span><span class="badge bv">Vanessa</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-r4" onclick="tap('r4')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="e1" data-resp="JP" data-h="99">
+      <div class="tc"><div class="tv" id="tv-e1" style="font-size:8px">Final</div><div class="tdot" id="dot-e1"></div></div>
+      <div class="tcard" id="card-e1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Resumo final</div><div class="tbadges"><span class="badge bj">JP</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-e1" onclick="tap('e1')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="f2" data-resp="Fotógrafos" data-h="99">
+      <div class="tc"><div class="tv" id="tv-f2" style="font-size:8px">Livre</div><div class="tdot" id="dot-f2"></div></div>
+      <div class="tcard" id="card-f2">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Fotos livres — momentos principais</div><div class="tbadges"><span class="badge bf">Fotógrafos</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-f2" onclick="tap('f2')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="fpv1" data-resp="FPV" data-h="99">
+      <div class="tc"><div class="tv" id="tv-fpv1" style="font-size:8px">FPV</div><div class="tdot" id="dot-fpv1"></div></div>
+      <div class="tcard" id="card-fpv1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">FPV — Takes para reels e carrosseis</div><div class="tbadges"><span class="badge bfpv">FPV</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-fpv1" onclick="tap('fpv1')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="d1" data-resp="Designer" data-h="99">
+      <div class="tc"><div class="tv" id="tv-d1" style="font-size:8px">Design</div><div class="tdot" id="dot-d1"></div></div>
+      <div class="tcard" id="card-d1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Capas dos reels — projeto pronto antecipado</div><div class="tbadges"><span class="badge bd">Designer</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-d1" onclick="tap('d1')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ti" data-id="s1" data-resp="Maria" data-h="99">
+      <div class="tc"><div class="tv" id="tv-s1" style="font-size:8px">Stories</div><div class="tdot" id="dot-s1"></div></div>
+      <div class="tcard" id="card-s1">
+        <div class="tcard-top">
+          <div><div class="tcard-name">Stories — interatividade nas redes</div><div class="tbadges"><span class="badge bm">Maria</span><span class="badge bn">Stories</span></div></div>
+          <div class="tcb-wrap"><div class="tcb" id="cb-s1" onclick="tap('s1')"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px"></div>
+  <div class="slabel">Fotos Institucionais</div>
+  <div class="psec">
+    <div class="psec-top">
+      <span class="psec-title">Pastores & Convidados</span>
+      <span class="psec-prog" id="pp">0/6</span>
+    </div>
+    <div class="pgrid">
+      <div class="pitem" id="pi-p1" onclick="tapP('p1')"><span class="pname">Philipe</span><div class="pcb" id="pc-p1"></div></div>
+      <div class="pitem" id="pi-p2" onclick="tapP('p2')"><span class="pname">Luana</span><div class="pcb" id="pc-p2"></div></div>
+      <div class="pitem" id="pi-p3" onclick="tapP('p3')"><span class="pname">Samuel</span><div class="pcb" id="pc-p3"></div></div>
+      <div class="pitem" id="pi-p4" onclick="tapP('p4')"><span class="pname">Rebekah</span><div class="pcb" id="pc-p4"></div></div>
+      <div class="pitem" id="pi-p5" onclick="tapP('p5')"><span class="pname">Ingrid</span><div class="pcb" id="pc-p5"></div></div>
+      <div class="pitem" id="pi-p6" onclick="tapP('p6')"><span class="pname">Demais convidados</span><div class="pcb" id="pc-p6"></div></div>
+    </div>
+  </div>
+
+  <div class="slabel" style="margin-top:8px">Orientações</div>
+  <div class="osec">
+    <div class="osec-title">Equipe</div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>Maria</strong> — Redes sociais AD: direcionar e publicar todas as postagens</div></div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>Editores + Fotógrafos</strong> — Manter alinhamento constante</div></div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>Designer</strong> — Capas dos reels prontas antecipadamente</div></div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>FPV</strong> — Disponibilizar takes para reels e carrosseis</div></div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>Stories</strong> — Trazer interatividade nas redes</div></div>
+    <div class="oitem"><div class="odot"></div><div class="otext"><strong>Fotos institucionais</strong> — De frente, sem careta, com foco, melhores fotos</div></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: CAPTIONS ===== -->
+<div class="page" id="page-captions">
+  <div class="hdr">
+    <div class="hdr-tag">Captions prontas</div>
+    <div class="hdr-title">CBA <span>2026</span></div>
+    <div class="hdr-sub">@mcadbelemoficial · 12–18 anos</div>
+  </div>
+
+  <div class="clist">
+
+    <!-- CAPTION 1 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:var(--bv,#FFAA44)">🎬 REEL</div>
+          <div class="ccard-title">Abertura — Chegada ao Centenário</div>
+          <div class="ccard-time">Publicar: 15h00–15h15</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — capa do reel</div>
+          <div class="headline-text">O dia que vai mudar a sua geração.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap1">Você não veio até aqui por acaso. 🔥
+
+Hoje, no Centenário, algo maior do que um evento está acontecendo.
+Uma geração inteira se levantando — com dúvidas, com fé, com sede de algo real.
+
+Não importa de onde você veio.
+Hoje você está aqui. E isso já diz tudo.
+
+📍 CBA 2026 — Congresso Brasileiro de Adolescentes
+🗓️ 18.04 | Centenário Centro de Convenções
+
+Marca quem tá contigo hoje 👇</div>
+        </div>
+        <div class="hashtags">#CBA2026 #CongressoBrasileiroDeAdolescentes #AdolescentesCristãos #GeraçãoImersa #ADBelém #mcadbelemoficial #FéReal #JuventudeCristã #EventoCristão</div>
+        <button class="copy-btn" id="copybtn1" onclick="copyCaption('cap1','copybtn1')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">Primeiros 3s: corte rápido da fila entrando + rostos animados + letreiro do Centenário. Texto na tela em fonte bold. Áudio trending ou som do evento.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 2 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#FFAA44">🎬 REEL</div>
+          <div class="ccard-title">Reel 01 — Thamires Garcia</div>
+          <div class="ccard-time">Publicar: 16h30–16h45</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — capa do reel</div>
+          <div class="headline-text">Essa voz chegou pra sacudir tudo.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap2">Tem coisas que a gente não explica — só sente. 🎤
+
+@thamisgarcia subiu no palco e a galera não ficou parada nem um segundo.
+Isso é o CBA 2026.
+
+Uma geração que louva com tudo o que tem — e com tudo o que ainda não entende.
+
+Você sentiu isso também?
+Comenta aqui com o que você viveu hoje 👇
+
+📍 Centenário Centro de Convenções
+@mcadbelemoficial</div>
+        </div>
+        <div class="hashtags">#CBA2026 #ThamisresGarcia #LouvorJovem #mcadbelemoficial #ADBelém #GeraçãoQueAcredita #AdolescentesCristãos #WorshipBrasil</div>
+        <button class="copy-btn" id="copybtn2" onclick="copyCaption('cap2','copybtn2')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">Corte rápido de closes no palco + plateia levantada. Áudio original da ministração. Capa: frame do momento mais intenso.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 3 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#FFAA44">🎬 REEL</div>
+          <div class="ccard-title">Reel 02 — Uma geração imersa em Cristo</div>
+          <div class="ccard-time">Publicar: 18h00</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — capa do reel</div>
+          <div class="headline-text">Imersos. Inteiros. De verdade.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap3">Quando uma geração inteira escolhe mergulhar de cabeça… 🌊
+
+Não é performance. Não é pressão.
+É uma geração que encontrou algo real — e não quer mais a versão rasa disso.
+
+Imersos em Cristo. Isso é o que define o CBA 2026.
+
+Salva esse vídeo e manda pra quem precisa ver isso hoje ➡️
+
+@mcadbelemoficial | #CBA2026</div>
+        </div>
+        <div class="hashtags">#CBA2026 #GeraçãoImersa #AdolescentesCristãos #mcadbelemoficial #ADBelém #ImersoEmCristo #FéReal #JuventudeCristã #WorshipBrasil #CentenárioBelém</div>
+        <button class="copy-btn" id="copybtn3" onclick="copyCaption('cap3','copybtn3')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">Áudio original ou versão estúdio. Montar com takes aéreos FPV + closes de faces na adoração. Ritmo lento no início, acelera no drop.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 4 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#7AB8FF">🖼️ CARROSSEL</div>
+          <div class="ccard-title">Carrossel 03 — Musical IMERSOS</div>
+          <div class="ccard-time">Publicar: 19h15</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — 1º slide</div>
+          <div class="headline-text">IMERSOS. A noite que ninguém vai esquecer.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap4">Arrasta pra reviver cada segundo. ➡️
+
+O Musical IMERSOS acabou de acontecer no CBA 2026 e a gente precisa que você veja isso.
+
+Mais de uma hora de uma geração inteira entregue.
+Cada frame aqui é real. Cada rosto é genuíno.
+
+Isso é o que acontece quando adolescentes encontram algo maior do que eles mesmos.
+
+Qual slide te atingiu mais? Comenta o número 👇
+
+📍 Centenário | @mcadbelemoficial</div>
+        </div>
+        <div class="hashtags">#CBA2026 #MusicalImersos #AdolescentesCristãos #mcadbelemoficial #ADBelém #GeraçãoImersa #LouvorJovem #WorshipBrasil</div>
+        <button class="copy-btn" id="copybtn4" onclick="copyCaption('cap4','copybtn4')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">1º slide: título impactante. Slides 2–8: melhores fotos do musical. Último slide: CTA com arroba. Proporção 4:5 ou 1:1.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 5 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#FFAA44">🎬 REEL</div>
+          <div class="ccard-title">Reel 03 — Ministração Pr Jhonatan Carlos</div>
+          <div class="ccard-time">Publicar: 19h45–20h</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — capa do reel</div>
+          <div class="headline-text">Essa palavra vai ficar na sua cabeça.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap5">Às vezes uma frase muda tudo. 🎙️
+
+O Pr Jhonatan Carlos ministrou hoje no CBA 2026 e a galera saiu diferente.
+
+Não sabemos o que você tá passando.
+Mas sabemos que essa palavra não chegou por acaso até você.
+
+Assiste até o fim. Depois me conta o que aconteceu 👇
+
+@mcadbelemoficial | #CBA2026</div>
+        </div>
+        <div class="hashtags">#CBA2026 #JhonatanCarlos #Ministração #AdolescentesCristãos #mcadbelemoficial #ADBelém #PalavraDeVida #FéJovem #WorshipBrasil</div>
+        <button class="copy-btn" id="copybtn5" onclick="copyCaption('cap5','copybtn5')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">Selecionar trecho mais impactante (30–60s). Legenda na tela com frase-chave. Áudio original da ministração. Capa: close no rosto do pregador.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 6 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#FFAA44">🎬 REEL</div>
+          <div class="ccard-title">Reel 04 — Israel Salazar</div>
+          <div class="ccard-time">Publicar: 20h30</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Headline — capa do reel</div>
+          <div class="headline-text">O encerramento que ninguém queria que acabasse.</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Legenda completa</div>
+          <div class="caption-text" id="cap6">É o tipo de noite que você não sabe explicar pra quem não estava lá. 🙌
+
+Israel Salazar fechou o CBA 2026 e o Centenário inteiro ficou de pé.
+
+Uma geração que não tem vergonha de adorar.
+Que não tem medo de acreditar.
+Que escolhe ser imersa — mesmo quando ninguém está olhando.
+
+Salva esse vídeo. Você vai querer rever. ❤️
+
+@mcadbelemoficial | #CBA2026</div>
+        </div>
+        <div class="hashtags">#CBA2026 #IsraelSalazar #AdolescentesCristãos #mcadbelemoficial #ADBelém #GeraçãoImersa #LouvorJovem #WorshipBrasil #Encerramento</div>
+        <button class="copy-btn" id="copybtn6" onclick="copyCaption('cap6','copybtn6')">📋 Copiar legenda</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas de edição</div>
+          <div class="notes-text">Take aéreo FPV do Centenário cheio + cortes de closes emocionados. Áudio original. Capa: plateia levantada com luz de palco. Ritmo crescente.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION 7 -->
+    <div class="ccard">
+      <div class="ccard-hdr" onclick="toggleCap(this)">
+        <div class="ccard-left">
+          <div class="ccard-format" style="color:#FFAACC">📱 STORIES</div>
+          <div class="ccard-title">Stories — Interativos (durante o evento)</div>
+          <div class="ccard-time">Publicar: ao longo do dia</div>
+        </div>
+        <div class="ccard-arrow">▾</div>
+      </div>
+      <div class="ccard-body">
+        <div class="headline-box">
+          <div class="headline-label">Story 1 — Enquete</div>
+          <div class="headline-text">Você tá no CBA hoje?</div>
+        </div>
+        <div class="caption-box">
+          <div class="caption-label">Enquete (sticker interativo)</div>
+          <div class="caption-text" id="cap7">Pergunta: Você tá no CBA hoje?
+Opção A: 🙌 Estou aqui!
+Opção B: 📱 Acompanhando online
+
+—
+Story 2 — Caixa de perguntas:
+"Manda uma palavra que resume o que você tá sentindo hoje no CBA 👇"
+
+—
+Story 3 — Contagem regressiva:
+"Musical IMERSOS começa em breve 🔥"
+[sticker de contagem regressiva]
+
+—
+Story 4 — Reposta dos seguidores:
+Repostar respostas da caixa de perguntas em tempo real.</div>
+        </div>
+        <button class="copy-btn" id="copybtn7" onclick="copyCaption('cap7','copybtn7')">📋 Copiar roteiro de stories</button>
+        <div class="notes-box">
+          <div class="notes-label">Notas</div>
+          <div class="notes-text">Usar stickers nativos do Instagram: enquete, caixa de perguntas, contagem regressiva, slider de reação. Fundo: fotos do evento em tempo real.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL SENHA -->
+<div class="moverlay" id="modal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Item bloqueado</div>
+    <div class="msub">Digite a senha para desmarcar.</div>
+    <input type="password" id="pwinput" placeholder="Senha..." autocomplete="off">
+    <div class="merr" id="merr">Senha incorreta. Tente novamente.</div>
+    <div class="mbtns">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="confirm" onclick="confirmPw()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASS='Desde1911';
+const done=new Set(),pdone=new Set();
+let pending=null,pendingType=null;
+
+function openLink(url){
+  try{window.open(url,'_blank','noopener,noreferrer')}catch(e){window.location.href=url}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function getNow(){const n=new Date();return n.getHours()+n.getMinutes()/60}
+
+function updateTL(){
+  const now=getNow();
+  document.querySelectorAll('.ti').forEach(item=>{
+    const id=item.dataset.id,h=parseFloat(item.dataset.h);
+    const card=document.getElementById('card-'+id);
+    const dot=document.getElementById('dot-'+id);
+    const tv=document.getElementById('tv-'+id);
+    const isDone=done.has(id);
+    card.classList.remove('done','late');
+    dot.classList.remove('done','late','now');
+    if(tv)tv.classList.remove('late');
+    if(isDone){card.classList.add('done');dot.classList.add('done')}
+    else if(h<99&&now>h+0.083){card.classList.add('late');dot.classList.add('late');if(tv)tv.classList.add('late')}
+    else if(h<99&&Math.abs(now-h)<0.33){dot.classList.add('now')}
+  });
+}
+
+function updateProg(){
+  const all=document.querySelectorAll('.ti').length;
+  const pp=document.querySelectorAll('.pitem').length;
+  const tot=all+pp,comp=done.size+pdone.size;
+  const pct=tot?Math.round(comp/tot*100):0;
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('pinfo').textContent=comp+' de '+tot+' itens concluídos';
+  document.getElementById('pp').textContent=pdone.size+'/'+pp;
+  updateTL();
+}
+
+function tap(id){
+  if(done.has(id)){
+    pending=id;pendingType='item';
+    document.getElementById('pwinput').value='';
+    document.getElementById('merr').style.display='none';
+    document.getElementById('modal').classList.add('show');
+    setTimeout(()=>document.getElementById('pwinput').focus(),80);
+    return;
+  }
+  done.add(id);
+  document.getElementById('cb-'+id).classList.add('checked');
+  updateProg();
+  showToast('✓ Marcado como concluído');
+}
+
+function tapP(pid){
+  if(pdone.has(pid)){
+    pending=pid;pendingType='pastor';
+    document.getElementById('pwinput').value='';
+    document.getElementById('merr').style.display='none';
+    document.getElementById('modal').classList.add('show');
+    setTimeout(()=>document.getElementById('pwinput').focus(),80);
+    return;
+  }
+  pdone.add(pid);
+  document.getElementById('pc-'+pid).classList.add('checked');
+  document.getElementById('pi-'+pid).classList.add('done');
+  updateProg();
+  showToast('✓ Foto confirmada');
+}
+
+function confirmPw(){
+  if(document.getElementById('pwinput').value===PASS){
+    if(pendingType==='item'){
+      done.delete(pending);
+      document.getElementById('cb-'+pending).classList.remove('checked');
+    } else {
+      pdone.delete(pending);
+      document.getElementById('pc-'+pending).classList.remove('checked');
+      document.getElementById('pi-'+pending).classList.remove('done');
+    }
+    closeModal();updateProg();showToast('🔓 Item desmarcado');
+  } else {
+    document.getElementById('merr').style.display='block';
+    document.getElementById('pwinput').value='';
+    document.getElementById('pwinput').focus();
+  }
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  pending=null;pendingType=null;
+}
+
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.getElementById('pwinput').addEventListener('keydown',function(e){if(e.key==='Enter')confirmPw()});
+
+function setFilter(btn,f){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ti').forEach(item=>{
+    if(f==='todos'){item.classList.remove('hidden');return}
+    const r=item.dataset.resp||'';
+    item.classList.toggle('hidden',!r.includes(f));
+  });
+}
+
+function toggleCap(hdr){
+  const body=hdr.nextElementSibling;
+  const arrow=hdr.querySelector('.ccard-arrow');
+  const open=body.classList.toggle('open');
+  arrow.classList.toggle('open',open);
+}
+
+function copyCaption(id,btnId){
+  const text=document.getElementById(id).textContent;
+  const btn=document.getElementById(btnId);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent='✓ Copiado!';btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent='📋 Copiar legenda';btn.classList.remove('copied')},2000);
+    }).catch(()=>fallbackCopy(text,btn));
+  } else {fallbackCopy(text,btn)}
+}
+
+function fallbackCopy(text,btn){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');btn.textContent='✓ Copiado!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 Copiar legenda';btn.classList.remove('copied')},2000);
+  }catch(e){}
+  document.body.removeChild(ta);
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('page-'+this.dataset.tab).classList.add('active');
+  });
+});
+
+updateProg();
+setInterval(updateTL,60000);
+</script>
